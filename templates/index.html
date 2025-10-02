@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>ระบบตรวจจับสายพันธุ์สุนัข 🐾</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f0f4f8 0%, #d9e2ec 100%); /* พื้นหลังไล่สี */
+            color: #333;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+            width: 90%;
+            max-width: 960px;
+            margin: 60px 0;
+            text-align: center;
+            transition: all 0.3s ease-in-out;
+            animation: fadeIn 0.8s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 2.8em;
+            font-weight: 700;
+        }
+        p.subtitle {
+            color: #7f8c8d;
+            margin-bottom: 40px;
+            font-size: 1.1em;
+        }
+
+        
+        #upload-form {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border: 3px dashed #a0aec0;
+            background-color: #f8f9fa;
+            padding: 40px;
+            border-radius: 15px;
+            transition: border-color 0.3s ease, background-color 0.3s ease;
+            margin-bottom: 30px;
+        }
+        #upload-form.dragging { 
+            border-color: #3498db;
+            background-color: #e0f2f7;
+        }
+        input[type="file"] {
+            display: none;
+        }
+        .custom-file-upload {
+            border: none;
+            background-color: #3498db;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.2em;
+            font-weight: 600;
+            margin-bottom: 25px;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+        .custom-file-upload:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+        }
+        button[type="submit"] {
+            background-color: #2ecc71;
+            color: white;
+            padding: 15px 35px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.3em;
+            font-weight: 600;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        button[type="submit"]:hover {
+            background-color: #27ae60;
+            transform: translateY(-2px);
+        }
+        button[type="submit"]:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        
+        #file-name {
+            margin-top: 15px;
+            color: #2980b9;
+            font-weight: 500;
+            font-size: 1.05em;
+            min-height: 25px; 
+        }
+        #file-preview {
+            max-width: 250px;
+            max-height: 250px;
+            border-radius: 8px;
+            margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            display: none; 
+            border: 1px solid #ddd;
+        }
+
+        
+        .spinner {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid white; 
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: none; 
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .progress-bar-container {
+            width: 80%;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            margin: 20px auto 10px auto; 
+            overflow: hidden;
+            height: 20px;
+            display: none; 
+        }
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background-color: #3498db; 
+            border-radius: 10px;
+            text-align: center;
+            color: white;
+            font-size: 0.9em;
+            line-height: 20px;
+            transition: width 0.3s ease-in-out;
+        }
+
+        
+        .result-area {
+            margin-top: 40px;
+            border-top: 2px solid #ecf0f1;
+            padding-top: 40px;
+            animation: slideIn 0.8s ease-out;
+            width: 100%;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .result-title {
+            color: #2c3e50;
+            margin-bottom: 25px;
+            font-size: 2em;
+            font-weight: 600;
+        }
+        .image-box {
+            border: 4px solid #2ecc71; 
+            padding: 15px;
+            border-radius: 12px;
+            max-width: 90%;
+            margin: 0 auto;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            overflow: hidden; 
+        }
+        .image-box img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            display: block;
+        }
+        .result-text {
+            margin-top: 20px;
+            font-size: 1.1em;
+            color: #555;
+            font-weight: 500;
+        }
+
+        
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        .toast {
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            transform: translateX(100%);
+            animation: slideInToast 0.5s forwards;
+        }
+        .toast.error { background-color: #e74c3c; }
+        .toast.success { background-color: #2ecc71; }
+        .toast.info { background-color: #3498db; }
+
+        @keyframes slideInToast {
+            from { opacity: 0; transform: translateX(100%); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 30px;
+            font-size: 0.9em;
+            color: #a0aec0;
+        }
+    </style>
+</head>
+<body>
+    <div class="toast-container" id="toast-container"></div>
+
+    <div class="container">
+        <h1>ระบบตรวจจับสายพันธุ์สุนัข 🐶</h1>
+        <p class="subtitle">อัปโหลดรูปภาพสุนัขเพื่อระบุสายพันธุ์</p>
+
+        <form id="upload-form" method="POST" action="{{ url_for('predict') }}" enctype="multipart/form-data">
+            <label for="file-upload" class="custom-file-upload">
+                <span id="upload-text">เลือกรูปภาพ (JPG, PNG)</span>
+            </label>
+            <input id="file-upload" type="file" name="file" accept="image/*" required onchange="handleFileSelect(this)">
+            
+            <p id="file-name">ยังไม่มีไฟล์ที่เลือก</p>
+            <img id="file-preview" src="#" alt="File Preview">
+
+            <div class="progress-bar-container" id="progress-container">
+                <div class="progress-bar" id="progress-bar">0%</div>
+            </div>
+
+            <button type="submit" id="submit-button" disabled>
+                <span id="button-text">เริ่มทำนายผล</span>
+                <div class="spinner" id="button-spinner"></div>
+            </button>
+        </form>
+
+        <div class="result-area" id="result-area" style="display:none;">
+            <h2 class="result-title">ผลลัพธ์การทำนาย 🖼️</h2>
+            <div class="image-box">
+                <img id="predicted-image" src="#" alt="Predicted Image">
+            </div>
+            <p class="result-text" id="result-message-display">
+                โมเดลได้ทำการตรวจจับและระบุสายพันธุ์สุนัขในภาพแล้ว
+            </p>
+        </div>
+        
+        <div class="footer">
+            
+        </div>
+    </div>
+
+    <script>
+        const uploadForm = document.getElementById('upload-form');
+        const fileUpload = document.getElementById('file-upload');
+        const fileNameDisplay = document.getElementById('file-name');
+        const filePreview = document.getElementById('file-preview');
+        const submitButton = document.getElementById('submit-button');
+        const buttonText = document.getElementById('button-text');
+        const buttonSpinner = document.getElementById('button-spinner');
+        const resultArea = document.getElementById('result-area');
+        const predictedImage = document.getElementById('predicted-image');
+        const progressBarContainer = document.getElementById('progress-container');
+        const progressBar = document.getElementById('progress-bar');
+        const uploadText = document.getElementById('upload-text');
+        const toastContainer = document.getElementById('toast-container');
+        const resultMessageDisplay = document.getElementById('result-message-display');
+
+        let selectedFile = null;
+
+        function showToast(message, type = 'info', duration = 4000) {
+            const toast = document.createElement('div');
+            toast.classList.add('toast', type);
+            toast.textContent = message;
+            toastContainer.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.animation = 'fadeOutToast 0.5s forwards';
+                setTimeout(() => toast.remove(), 500);
+            }, duration);
+        }
+
+        function handleFileSelect(input) {
+            if (input.files && input.files.length > 0) {
+                selectedFile = input.files[0];
+                fileNameDisplay.textContent = 'ไฟล์ที่เลือก: ' + selectedFile.name;
+                submitButton.disabled = false;
+
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    filePreview.src = e.target.result;
+                    filePreview.style.display = 'block';
+                };
+                reader.readAsDataURL(selectedFile);
+                showToast('รูปภาพถูกเลือกแล้ว พร้อมทำนายผล', 'success', 2500);
+            } else {
+                
+                selectedFile = null;
+                fileNameDisplay.textContent = 'ยังไม่มีไฟล์ที่เลือก';
+                filePreview.style.display = 'none';
+                submitButton.disabled = true;
+            }
+            resultArea.style.display = 'none';
+            progressBarContainer.style.display = 'none';
+        }
+        
+        uploadForm.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadForm.classList.add('dragging');
+            uploadText.textContent = 'วางรูปภาพที่นี่!';
+        });
+        uploadForm.addEventListener('dragleave', () => {
+            uploadForm.classList.remove('dragging');
+            uploadText.textContent = 'เลือกรูปภาพ (JPG, PNG)';
+        });
+        uploadForm.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadForm.classList.remove('dragging');
+            uploadText.textContent = 'เลือกรูปภาพ (JPG, PNG)';
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                fileUpload.files = files; 
+                handleFileSelect(fileUpload);
+            }
+        });
+
+        uploadForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!selectedFile) return;
+
+            submitButton.disabled = true;
+            buttonText.style.display = 'none';
+            buttonSpinner.style.display = 'block';
+            progressBarContainer.style.display = 'block';
+            resultArea.style.display = 'none';
+            
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+
+            let progress = 10;
+            const interval = setInterval(() => {
+                progress += 5; 
+                if (progress <= 90) { 
+                    progressBar.style.width = `${progress}%`;
+                    progressBar.textContent = `ประมวลผล ${progress}%`;
+                }
+            }, 500);
+
+            try {
+                
+                const response = await fetch('{{ url_for("predict") }}', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                
+                clearInterval(interval); 
+                
+                if (response.ok) {
+                    const data = await response.json(); 
+
+                    if (data.error) {
+                         
+                        showToast(data.error, 'error');
+                    } else if (data.result_image) {
+                       
+                        progressBar.style.width = '100%';
+                        progressBar.textContent = 'สำเร็จ!';
+                        
+                        
+                        predictedImage.src = '{{ url_for("serve_result", filename="") }}' + data.result_image;
+                        resultArea.style.display = 'block';
+                        resultMessageDisplay.textContent = data.message || "ตรวจพบและระบุสายพันธุ์สุนัขในภาพแล้ว";
+
+                        showToast('ทำนายผลสำเร็จ! ตรวจสอบผลลัพธ์ด้านล่าง', 'success');
+                    }
+                } else {
+                    
+                    const errorText = await response.text();
+                    showToast(`เกิดข้อผิดพลาดจากเซิร์ฟเวอร์ (${response.status})`, 'error');
+                }
+            } catch (error) {
+                
+                showToast(`เกิดข้อผิดพลาดในการเชื่อมต่อ: ${error.message}`, 'error');
+            } finally {
+                
+                submitButton.disabled = false;
+                buttonText.style.display = 'block';
+                buttonSpinner.style.display = 'none';
+                setTimeout(() => {
+                    progressBarContainer.style.display = 'none'; 
+                }, 1000);
+            }
+        });
+    </script>
+</body>
+</html>
